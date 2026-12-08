@@ -1,0 +1,49 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>برق‌آموز</title>
+<style>
+:root{--bg:#eef3fb;--card:#fff;--ink:#14213d;--fs:16px}
+.dark{--bg:#0f172a;--card:#1e293b;--ink:#eef2ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.9 Vazirmatn,Tahoma,sans-serif}
+header{position:sticky;top:0;display:flex;gap:12px;align-items:center;padding:12px 16px;background:#14213d;color:#fff;border-bottom:5px solid #ffc300}
+header button{font-size:24px;background:none;border:0;color:#ffc300}
+main{padding:16px;max-width:640px;margin:auto}
+a.tile,.btn{display:block;width:100%;margin:0 0 12px;padding:16px;border:0;border-radius:18px 4px 18px 4px;color:#fff;text-decoration:none;font:inherit;font-weight:bold;text-align:right;background:var(--c,#1565c0)}
+.box{background:var(--card);border-radius:14px;padding:16px;margin-bottom:12px}
+.warn{border-right:6px solid #e63946}
+nav{position:fixed;top:0;bottom:0;right:0;width:82%;max-width:320px;padding:20px 12px;background:#14213d;transform:translateX(100%);transition:.25s;z-index:3;overflow:auto}
+nav.open{transform:none}
+nav a{display:block;margin:0 calc(var(--i)*16px) 12px 0;padding:12px 16px;border-radius:24px 6px 6px 24px;background:var(--c);color:#fff;text-decoration:none;font-weight:bold}
+#shade{position:fixed;inset:0;background:#0008;display:none;z-index:2}nav.open+#shade{display:block}
+</style></head><body>
+<header><button id="mb" aria-label="منو">☰</button><b id="title"></b></header>
+<nav id="nav"></nav><div id="shade"></div><main id="main"></main>
+<script>
+const C=['#d62828','#e76f00','#2a9d4b','#1565c0','#7b2cbf','#8a4b2a'];
+const cats=[
+['🦺 ایمنی',[['قطع برق پیش از کار','فیوز اصلی را قطع کن و روی تابلو بنویس که در حال کار هستی. با تستر سالم، همه‌ی سیم‌ها را بررسی کن؛ تستر را قبل و بعد روی برق معلوم امتحان کن.'],['برق‌گرفتگی','به مصدوم دست نزن؛ اول برق را قطع کن. فوراً اورژانس خبر کن. اگر نفس نمی‌کشد و آموزش دیده‌ای، احیا را شروع کن.']]],
+['🧰 ابزار',[['ابزارهای اصلی','سیم‌چین، سیم‌لخت‌کن، انبردست عایق‌دار، پیچ‌گوشتی عایق، فازمتر و مولتی‌متر.'],['مولتی‌متر','برای ولتاژ برق شهر، حالت AC و رنج بالاتر از ۲۳۰ ولت را انتخاب کن. فیش‌ها را در جای درست بزن؛ هرگز در حالت جریان، دو سر پریز را اندازه نگیر.']]],
+['⚡ مبانی',[['ولتاژ، جریان، توان','ولتاژ با ولت، جریان با آمپر و توان با وات سنجیده می‌شود. برای بار مقاومتی: توان = ولتاژ × جریان. مثال: بخاری ۲۳۰۰ وات در ۲۳۰ ولت حدود ۱۰ آمپر می‌کشد.'],['رنگ سیم‌ها','معمولاً آبی نول و سبز-زرد ارت است و فاز قهوه‌ای، سیاه یا قرمز. در ساختمان‌های قدیمی به رنگ اعتماد نکن و آزمایش کن.']]],
+['💡 سیم‌کشی',[['کلید و لامپ','فاز به کلید می‌رود و از کلید به لامپ. نول مستقیم به لامپ وصل می‌شود. سیم روشنایی معمولاً ۱٫۵ میلی‌متر مربع است.'],['پریز و ارت','پریز فاز، نول و ارت دارد. سیم پریز معمولاً ۲٫۵ میلی‌متر مربع است. وسایل پرمصرف مدار جدا می‌خواهند.'],['کلید تبدیل','فاز به پایه‌ی مشترک کلید اول، مشترک کلید دوم به لامپ، و دو سیم رابط بین دو پایه‌ی دیگر کلیدها.']]],
+['🛡️ حفاظت و تابلو',[['فیوز مینیاتوری','از سیم در برابر اضافه‌بار و اتصال کوتاه محافظت می‌کند و باید متناسب با سیم باشد؛ معمولاً ۱۰ آمپر روشنایی و ۱۶ آمپر پریز.'],['محافظ جان','با تشخیص نشت جریان برق را قطع می‌کند (معمولاً ۳۰ میلی‌آمپر). جای فیوز و ارت را نمی‌گیرد.']]],
+['🔧 عیب‌یابی',[['لامپ روشن نمی‌شود','اول لامپ و فیوز را بررسی کن. سپس با برق قطع، سرپیچ، کلید و اتصال‌ها را ببین.'],['فیوز مرتب می‌پرد','فیوز بزرگ‌تر نگذار! علت می‌تواند بار زیاد، اتصال کوتاه یا وسیله‌ی خراب باشد.']]]];
+const get=(k,d)=>{try{return JSON.parse(localStorage[k])}catch(e){return d}},set=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}};
+let done=get('done',[]),dark=get('dark',false),fs=get('fs',16);
+const look=()=>{document.body.classList.toggle('dark',dark);document.documentElement.style.setProperty('--fs',fs+'px')};
+const $=id=>document.getElementById(id),box=(t,x='')=>`<div class="box ${x}">${t}</div>`,tile=(h,t,i)=>`<a class="tile" style="--c:${C[i%6]}" href="#${h}">${t}</a>`;
+$('nav').innerHTML=[['','🏠 خانه'],['settings','⚙️ تنظیمات'],['about','ℹ️ درباره ما'],['contact','📞 تماس با ما'],['support','🎧 پشتیبانی']].map((m,i)=>`<a style="--i:${i};--c:${C[i]}" href="#${m[0]}">${m[1]}</a>`).join('');
+$('mb').onclick=()=>$('nav').classList.add('open');
+$('shade').onclick=$('nav').onclick=()=>$('nav').classList.remove('open');
+function show(){
+ const [p,a,b]=location.hash.slice(1).split('-');let t='برق‌آموز',h;
+ if(p=='c'){t=cats[a][0];h=cats[a][1].map((l,i)=>tile(`l-${a}-${i}`,(done.includes(a+'.'+i)?'✅ ':'')+l[0],+a+i)).join('')}
+ else if(p=='l'){const l=cats[a][1][b];t=l[0];h=box(l[1])+box('⚠️ کار روی تابلو و خط اصلی را بدون استادکار برق انجام نده.','warn')+'<button class="btn" id="ok" style="--c:#2a9d4b">این درس را خواندم</button>'}
+ else if(p=='settings'){t='تنظیمات';h='<button class="btn" id="d">حالت روشن / تاریک</button><button class="btn" id="f" style="--c:#7b2cbf">تغییر اندازه‌ی نوشته</button><button class="btn" id="r" style="--c:#d62828">پاک کردن پیشرفت</button>'}
+ else if(p=='about'){t='درباره ما';h=box('برق‌آموز درس‌های کوتاه و ساده‌ی برق ساختمان را به فارسی ارائه می‌کند.')}
+ else if(p=='contact'){t='تماس با ما';h=box('تلگرام: @your_id<br>ایمیل: you@example.com')}
+ else if(p=='support'){t='پشتیبانی';h=box('سؤال یا مشکلی داری؟ در تلگرام به @your_support پیام بده.')}
+ else h=box(`درس‌های خوانده‌شده: ${done.length.toLocaleString('fa')}`)+cats.map((c,i)=>tile('c-'+i,c[0],i)).join('');
+ $('title').textContent=t;$('main').innerHTML=h;scrollTo(0,0);
+ if($('ok'))$('ok').onclick=()=>{if(!done.includes(a+'.'+b))done.push(a+'.'+b);set('done',done);history.back()};
+ if($('d')){$('d').onclick=()=>{set('dark',dark=!dark);look()};$('f').onclick=()=>{set('fs',fs=fs>=20?16:fs+2);look()};$('r').onclick=e=>{set('done',done=[]);e.target.textContent='پیشرفت پاک شد'}}
+}
+onhashchange=show;look();show();
+</script></body></html>
