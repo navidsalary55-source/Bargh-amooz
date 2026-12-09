@@ -1,0 +1,31 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0;padding:16px;background:#14213d;color:#fff;font:16px/1.8 Tahoma,sans-serif}input,textarea,button{width:100%;box-sizing:border-box;font:inherit;padding:12px;margin:0 0 10px;border:0;border-radius:12px}button{background:#ffc300;font-weight:bold}.box{background:#fff;color:#14213d;border-radius:14px;padding:12px;margin-bottom:10px}</style></head><body>
+<h2>پنل مدیریت برق‌آموز</h2>
+<div id="login"><input id="em" type="email" placeholder="ایمیل"><input id="pw" type="password" placeholder="رمز"><button id="go">ورود</button></div>
+<div id="panel" hidden><div class="box" id="stats"></div>
+<input id="t" placeholder="عنوان درس"><textarea id="b" rows="5" placeholder="متن آموزش"></textarea><input id="f" type="file" accept="image/*,video/mp4,video/webm"><button id="add">انتشار درس</button><div id="list"></div></div>
+<p id="msg"></p>
+<script src="config.js"></script>
+<script>
+const $=i=>document.getElementById(i);let tok;
+const say=x=>$('msg').textContent=x;
+async function api(path,o={}){const r=await fetch(URL_SB+path,{...o,headers:{apikey:KEY_SB,Authorization:'Bearer '+(tok||KEY_SB),...o.headers}});if(!r.ok)throw Error(await r.text());return r}
+const json=b=>({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+const count=async q=>(await api('/rest/v1/installs?select=id'+q,{method:'HEAD',headers:{Prefer:'count=exact'}})).headers.get('content-range').split('/')[1];
+async function load(){
+ const week=new Date(Date.now()-6048e5).toISOString();
+ $('stats').textContent=`کل نصب‌ها: ${await count('')} | فعال در ۷ روز اخیر: ${await count('&last_seen=gte.'+week)}`;
+ const d=await(await api('/rest/v1/lessons?select=*&order=id.desc')).json();
+ $('list').innerHTML='';
+ d.forEach(l=>{const e=document.createElement('div');e.className='box';e.textContent=l.title;const x=document.createElement('button');x.textContent='حذف';
+  x.onclick=async()=>{if(x.textContent=='حذف'){x.textContent='برای حذف دوباره بزن';return}
+   try{await api('/rest/v1/lessons?id=eq.'+l.id,{method:'DELETE'});if(l.media)await api('/storage/v1/object/media/'+l.media.split('/').pop(),{method:'DELETE'});await load()}catch(err){say('خطا: '+err.message)}};
+  e.append(x);$('list').append(e)});
+}
+$('go').onclick=async()=>{try{say('...');tok=(await(await api('/auth/v1/token?grant_type=password',json({email:$('em').value,password:$('pw').value}))).json()).access_token;await load();$('login').hidden=true;$('panel').hidden=false;say('')}catch(e){say('ورود ناموفق: '+e.message)}};
+$('add').onclick=async()=>{if(!$('t').value)return say('عنوان را بنویس');$('add').disabled=true;say('در حال ارسال...');
+ try{let media=null;const f=$('f').files[0];
+  if(f){const n=Date.now()+'.'+f.type.split('/')[1];await api('/storage/v1/object/media/'+n,{method:'POST',headers:{'Content-Type':f.type},body:f});media=URL_SB+'/storage/v1/object/public/media/'+n}
+  await api('/rest/v1/lessons',json({title:$('t').value,body:$('b').value,media}));$('t').value=$('b').value=$('f').value='';await load();say('منتشر شد ✅')}
+ catch(e){say('خطا: '+e.message)}$('add').disabled=false};
+</script></body></html>

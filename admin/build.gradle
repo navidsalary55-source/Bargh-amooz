@@ -1,0 +1,7 @@
+plugins { id 'com.android.application' }
+android {
+  sourceSets { main { assets.srcDirs += '../shared' } }
+  namespace 'com.barghamooz.admin'
+  compileSdk 34
+  defaultConfig { applicationId 'com.barghamooz.admin'; minSdk 21; targetSdk 34; versionCode 1; versionName '1.0' }
+}
