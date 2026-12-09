@@ -1,2 +1,2 @@
-const URL_SB='https://YOUR-PROJECT.supabase.co';
-const KEY_SB='YOUR-ANON-PUBLIC-KEY';
+const URL_SB='https://fstydbotcccgxmtekmfo.supabase.co';
+const KEY_SB='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZzdHlkYm90Y2NjZ3htdGVrbWZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3Nzc3MDcsImV4cCI6MjExMjM1MzcwN30.onepI6kRjpnTU_K5o-LmzPYoq5GBkztLUFoV0Wn4nwo';
